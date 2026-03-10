@@ -1,0 +1,62 @@
+<h2>Simple Linear Regression (SLR) Predictor</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="upload_action" value="1">
+    <p>
+        <label>Upload CSV Dataset:</label><br>
+        <input type="file" name="csv_file" accept=".csv" required>
+    </p>
+    <button type="submit">Upload & Preview Data</button>
+</form>
+
+<hr>
+
+{% if error %}
+    <p style="color: red;"><strong>{{ error }}</strong></p>
+{% endif %}
+
+{% if file_path %}
+    <h3>Dataset Preview</h3>
+    <div style="height: 300px; overflow-y: auto; border: 1px solid #ccc; margin-bottom: 20px;">
+        {{ dataset_preview|safe }}
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="predict_action" value="1">
+        <input type="hidden" name="file_path" value="{{ file_path }}">
+        
+        <p>
+            <label>Independent Variable (X) Column Name:</label><br>
+            <select name="feature_col" required>
+                <option value="" disabled selected>-- Select X column --</option>
+                {% for col in columns %}
+                    <option value="{{ col }}">{{ col }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label>Dependent Variable (y) Column Name:</label><br>
+            <select name="target_col" required>
+                <option value="" disabled selected>-- Select y column --</option>
+                {% for col in columns %}
+                    <option value="{{ col }}">{{ col }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label>Input Value for Prediction (X value):</label><br>
+            <input type="number" step="any" name="predict_value" placeholder="Enter a value for X" required>
+        </p>
+        <button type="submit">Predict</button>
+    </form>
+{% endif %}
+
+{% if predicted_y is not None %}
+    <hr>
+    <h3>Prediction Result</h3>
+    <p>Based on the dataset, if <strong>{{ feature_col }}</strong> is <strong>{{ predict_value }}</strong>,</p>
+    <p>The predicted <strong>{{ target_col }}</strong> is: <strong style="color: green;">{{ predicted_y }}</strong></p>
+    <h4>Model Accuracy (R² Score): {{ accuracy }}%</h4>
+{% endif %}
